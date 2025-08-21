@@ -12,6 +12,7 @@ class Log extends Model
     protected $fillable = [
         'name',
         'image_url',
+        'image_size',
     ];
 
     protected $casts = [

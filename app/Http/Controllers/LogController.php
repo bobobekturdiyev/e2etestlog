@@ -30,22 +30,31 @@ class LogController extends Controller
      */
     public function store(StoreLogRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        $logs = [];
+        foreach ($request->file('images') as $image) {
+            $originalName = $image->getClientOriginalName();
 
-        // Store image on public disk (storage/app/public/logs)
-        $path = $request->file('image')->store('logs', 'public');
+            // Save file in public storage
+            $path = $image->store('logs', 'public');
 
-        // Build public URL
-        $imageUrl = Storage::disk('public')->url($path);
+            // Get Public URL
+            $imageUrl = Storage::disk('public')->url($path);
 
-        $log = Log::create([
-            'name' => $data['name'],
-            'image_url' => $imageUrl,
-        ]);
+            // Convert size to KB
+            $sizeInKB = round($image->getSize() / 1024, 2);
+
+            $log = Log::create([
+                'name'      => pathinfo($originalName, PATHINFO_FILENAME),
+                'image_url' => $imageUrl,
+                'image_size'   => $sizeInKB,
+            ]);
+
+            $logs[] = $log;
+        }
 
         return response()->json([
-            'message' => 'Log created successfully',
-            'data' => $log,
+            'message' => 'Logs created successfully',
+            'data'    => $logs,
         ], 201);
     }
 
